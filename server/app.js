@@ -4,6 +4,9 @@ const bodyParser = require("body-parser");
 const cookieParser = require("cookie-parser");
 const fileUpload = require("express-fileupload");
 const userRouter = require("./routes/userRoute");
+const logger = require('./middleware/logger');
+const errorHandler = require('./middleware/errorHandler');
+const noteRoutes = require('./routes/noteRoute');
 
 const app = express();
 
@@ -15,10 +18,12 @@ if (process.env.NODE_ENV !== "production") {
 app.use(express.json());
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use('/api/user', userRouter);
 app.use(fileUpload());
+app.use(logger);
 
-// deployment
+app.use('/api/user', userRouter);
+app.use('/api/notes', noteRoutes);
+
 __dirname = path.resolve();
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(path.join(__dirname, "/frontend/build")));
@@ -32,7 +37,6 @@ if (process.env.NODE_ENV === "production") {
   });
 }
 
-// error middleware
-// app.use(errorMiddleware);
+app.use(errorHandler);
 
 module.exports = app;
