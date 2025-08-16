@@ -18,6 +18,8 @@ The platform is built using:
 - React Router for client-side routing
 - Three.js for 3D property visualizations
 - Web3.js for blockchain interactions
+- Express.js RESTful API backend
+- Node.js server environment
 
 ## Core Components
 
@@ -49,6 +51,22 @@ The platform is built using:
 - Author profiles
 - Social sharing buttons
 
+5. **Notes API**
+
+- RESTful endpoints for note management
+- Full CRUD operations (Create, Read, Update, Delete)
+- Input validation with Joi
+- Centralized error handling
+- Request logging middleware
+
+## API Documentation
+
+The Notes API provides RESTful endpoints for managing notes:
+
+- **Base URL:** `http://localhost:3099/api/notes`
+- **Documentation:** See `server/API_DOCUMENTATION.md` for detailed endpoint specifications
+- **Features:** Input validation, error handling, request logging
+
 ## Development Guidelines
 
 1. **Component Creation**
@@ -64,7 +82,14 @@ The platform is built using:
 - Implement Redux for complex state management
 - Keep component state minimal
 
-3. **Security Considerations**
+3. **API Development**
+
+- Follow RESTful conventions
+- Implement comprehensive error handling
+- Use middleware for cross-cutting concerns
+- Validate all inputs
+
+4. **Security Considerations**
 
 - Implement proper input validation
 - Secure wallet connections
