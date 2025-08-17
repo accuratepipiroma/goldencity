@@ -3,75 +3,30 @@ import { motion } from 'framer-motion';
 import { FiHome, FiMaximize2, FiCalendar, FiTrendingUp, FiUsers, FiDollarSign, FiGrid } from 'react-icons/fi';
 import { FacebookShareButton, TwitterShareButton, LinkedinShareButton } from 'react-share';
 import { FaFacebook, FaTwitter, FaLinkedin, FaEthereum, FaWallet } from 'react-icons/fa';
+import { propertiesData } from '../data/propertiesData';
 
 function PropertyDetail() {
   const { id } = useParams();
 
-  const property = {
-    id: parseInt(id),
-    title: 'Modern Villa with Pool',
-    price: {
-      usd: 850000,
-      eth: 425
-    },
-    location: 'Beverly Hills, CA',
-    type: 'villa',
-    roi: '7.2%',
-    metrics: {
-      totalInvestors: 142,
-      funded: '89%',
-      minInvestment: '$10',
-      monthlyIncome: '$520',
-      appreciation: '4.5%',
-      rentalYield: '5.8%',
-      totalReturn: '10.3%'
-    },
-    status: 'Active Investment',
-    description: 'This stunning modern villa offers luxurious living spaces with high-end finishes throughout. The property has been tokenized for fractional ownership, allowing investors to participate in this premium real estate opportunity with as little as $10.',
-    features: [
-      'Swimming Pool',
-      'Smart Home System',
-      'Gourmet Kitchen',
-      'Home Theater',
-      'Wine Cellar',
-      'Outdoor Kitchen',
-      'Fire Pit',
-      'Three-Car Garage'
-    ],
-    tokenDetails: {
-      totalTokens: 85000,
-      availableTokens: 9350,
-      tokenPrice: '$10',
-      tokenSymbol: 'VILLA425',
-      contractAddress: '0x1234...5678',
-      blockchain: 'Ethereum'
-    },
-    financials: {
-      grossRent: '$8,500/month',
-      netRent: '$7,225/month',
-      expenses: {
-        management: '8%',
-        maintenance: '5%',
-        insurance: '2%',
-        property_tax: '1.2%'
-      },
-      projectedAppreciation: '4.5% annually'
-    },
-    yearBuilt: 2020,
-    parkingSpaces: 3,
-    lotSize: '0.5 acres',
-    images: [
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80',
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
-      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80'
-    ],
-    agent: {
-      name: 'John Doe',
-      phone: '+1 (555) 123-4567',
-      email: 'john@realestate.com',
-      image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80'
-    }
-  };
+  // Obtener datos dinámicos basados en el ID
+  const property = propertiesData[parseInt(id)];
+  
+  // Si no existe la propiedad, mostrar error
+  if (!property) {
+    return (
+      <div className="min-h-screen bg-secondary-50 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-4xl font-bold text-secondary-900 mb-4">Property Not Found</h1>
+          <p className="text-secondary-600 mb-6">The property you're looking for doesn't exist.</p>
+          <Link to="/properties" className="btn">
+            Back to Properties
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+
 
   const shareUrl = window.location.href;
 
@@ -282,7 +237,7 @@ function PropertyDetail() {
               </div>
               
               <Link
-                to={`/property-3d`}
+                to={`/property-3d?id=${id}`}
                 className="btn w-full mb-4 flex items-center justify-center">
                 <FiGrid className="mr-2" />
                 View 3D version

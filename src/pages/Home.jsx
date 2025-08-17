@@ -222,7 +222,7 @@ function Home() {
             alt="Hero background"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-black bg-opacity-50" />
+          <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-primary-900/20 to-black/40" />
         </div>
         
         <div className="relative container text-center text-white space-y-8">
@@ -533,7 +533,7 @@ function Home() {
       </section>
       
       {/* Discord CTA */}
-      <section className="py-12 bg-primary-900">
+      <section className="py-12 bg-gradient-to-r from-primary-800 to-primary-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:grid lg:grid-cols-2 lg:gap-8 items-center">
             <div>
@@ -594,7 +594,7 @@ function Home() {
                   href="https://discord.gg/GoldenCity"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10"
+                  className="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 md:py-4 md:text-lg md:px-10"
                 >
                   Join Now
                 </a>

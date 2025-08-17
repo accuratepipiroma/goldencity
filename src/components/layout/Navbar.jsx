@@ -19,11 +19,40 @@ function Navbar() {
         <div className="flex justify-between h-16">
           <div className="flex">
             <Link to="/" className="flex items-center">
-              <svg width="30" height="35" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="15" cy="20" r="10" stroke="#0682ff"/>
-                  <circle cx="15" cy="20" r="6" stroke="#0682ff" strokeWidth="3"/>
-              </svg>  
-              <span className="text-2xl font-bold text-primary-600 mt-1.5">GoldenCity</span>
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="goldGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style={{stopColor: '#fcd34d', stopOpacity: 1}} />
+                    <stop offset="100%" style={{stopColor: '#f59e0b', stopOpacity: 1}} />
+                  </linearGradient>
+                  <linearGradient id="goldGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style={{stopColor: '#f59e0b', stopOpacity: 1}} />
+                    <stop offset="100%" style={{stopColor: '#d97706', stopOpacity: 1}} />
+                  </linearGradient>
+                  <linearGradient id="goldGradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style={{stopColor: '#d97706', stopOpacity: 1}} />
+                    <stop offset="100%" style={{stopColor: '#b45309', stopOpacity: 1}} />
+                  </linearGradient>
+                </defs>
+                
+                {/* Lingote/Edificio 1 - El más alto (centro) */}
+                <rect x="12" y="6" width="8" height="24" rx="1" fill="url(#goldGradient1)"/>
+                <rect x="12" y="6" width="8" height="2" rx="1" fill="#fde68a" opacity="0.8"/>
+                
+                {/* Lingote/Edificio 2 - Izquierda (mediano) */}
+                <rect x="3" y="12" width="7" height="18" rx="1" fill="url(#goldGradient2)"/>
+                <rect x="3" y="12" width="7" height="2" rx="1" fill="#fcd34d" opacity="0.8"/>
+                
+                {/* Lingote/Edificio 3 - Derecha (más bajo) */}
+                <rect x="22" y="16" width="7" height="14" rx="1" fill="url(#goldGradient3)"/>
+                <rect x="22" y="16" width="7" height="2" rx="1" fill="#f59e0b" opacity="0.8"/>
+                
+                {/* Detalles de brillo en los lingotes */}
+                <rect x="13" y="8" width="1" height="20" fill="#fde68a" opacity="0.4"/>
+                <rect x="4" y="14" width="1" height="14" fill="#fde68a" opacity="0.4"/>
+                <rect x="23" y="18" width="1" height="10" fill="#fcd34d" opacity="0.4"/>
+              </svg>
+              <span className="text-2xl font-bold bg-gradient-to-r from-primary-500 to-primary-700 bg-clip-text text-transparent ml-2">GoldenCity</span>
             </Link>
           </div>
 

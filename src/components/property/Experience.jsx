@@ -9,6 +9,7 @@ import { useControls } from "leva";
 import { useEffect, useRef } from "react";
 import { slideAtom } from "./Overlay";
 import { Scene } from "./Scene";
+import { SimpleGoldenTowerScene } from "./SimpleGoldenTower";
 
 export const scenes = [
   {
@@ -18,7 +19,18 @@ export const scenes = [
     description: "A modern urban house with sleek design and efficient use of space, perfect for city living.",
     targetProfitability: 10.3,
     roi: 7.2,
-    valuation: "425 ETH"
+    valuation: "425 ETH",
+    type: "house"
+  },
+  {
+    path: null,
+    mainColor: "#FFD700",
+    name: "Golden Tower - Premium Office Building",
+    description: "A spectacular golden office tower with premium amenities and cutting-edge design for the modern business world.",
+    targetProfitability: 12.8,
+    roi: 8.2,
+    valuation: "1750 ETH",
+    type: "tower"
   },
 ];
 
@@ -80,7 +92,11 @@ export const Experience = () => {
           <planeGeometry args={[viewport.width, viewport.height]} />
           <meshBasicMaterial toneMapped={false}>
             <RenderTexture attach="map">
-              <Scene {...scene} />
+              {scene.type === "tower" ? (
+                <SimpleGoldenTowerScene {...scene} />
+              ) : (
+                <Scene {...scene} />
+              )}
             </RenderTexture>
           </meshBasicMaterial>
         </mesh>

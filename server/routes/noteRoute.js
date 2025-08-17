@@ -8,9 +8,11 @@ const {
   updateNote,
   deleteNote
 } = require('../controllers/noteController');
+
 router.post('/', validateNote, createNote);
 router.get('/', getAllNotes);
 router.get('/:id', getNoteById);
 router.put('/:id', validateNote, updateNote);
 router.delete('/:id', deleteNote);
+
 module.exports = router;

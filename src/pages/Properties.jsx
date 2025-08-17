@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiFilter, FiArrowRight, FiTrendingUp, FiDollarSign } from 'react-icons/fi';
 import { FaEthereum } from 'react-icons/fa';
+import { propertiesData } from '../data/propertiesData';
+
 
 function Properties() {
   const [showFilters, setShowFilters] = useState(false);
@@ -16,86 +18,8 @@ function Properties() {
     sortBy: 'newest'
   });
 
-  const properties = [
-    {
-      id: 1,
-      title: 'Modern Villa with Pool',
-      price: {
-        usd: 850000,
-        eth: 425
-      },
-      location: 'Beverly Hills, CA',
-      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80',
-      type: 'villa',
-      roi: '7.2%',
-      metrics: {
-        totalInvestors: 142,
-        funded: '89%',
-        minInvestment: '$10',
-        monthlyIncome: '$520',
-        appreciation: '4.5%'
-      },
-      status: 'Active Investment',
-      features: ['Pool', 'Smart Home', 'Solar Panels'],
-      tokenDetails: {
-        totalTokens: 85000,
-        availableTokens: 9350,
-        tokenPrice: '$10'
-      }
-    },
-    {
-      id: 2,
-      title: 'Luxury Penthouse',
-      price: {
-        usd: 1200000,
-        eth: 600
-      },
-      location: 'Manhattan, NY',
-      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
-      type: 'apartment',
-      roi: '6.8%',
-      metrics: {
-        totalInvestors: 203,
-        funded: '95%',
-        minInvestment: '$10',
-        monthlyIncome: '$680',
-        appreciation: '5.2%'
-      },
-      status: 'Almost Funded',
-      features: ['Doorman', 'Gym', 'Terrace'],
-      tokenDetails: {
-        totalTokens: 120000,
-        availableTokens: 6000,
-        tokenPrice: '$10'
-      }
-    },
-    {
-      id: 3,
-      title: 'Waterfront Estate',
-      price: {
-        usd: 2100000,
-        eth: 1050
-      },
-      location: 'Miami Beach, FL',
-      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80',
-      type: 'house',
-      roi: '7.5%',
-      metrics: {
-        totalInvestors: 89,
-        funded: '45%',
-        minInvestment: '$10',
-        monthlyIncome: '$1200',
-        appreciation: '6.1%'
-      },
-      status: 'New Listing',
-      features: ['Waterfront', 'Dock', 'Wine Cellar'],
-      tokenDetails: {
-        totalTokens: 210000,
-        availableTokens: 115500,
-        tokenPrice: '$10'
-      }
-    }
-  ];
+  // Convertir objeto a array para mantener compatibilidad
+  const properties = Object.values(propertiesData);
 
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({ ...prev, [key]: value }));
@@ -202,6 +126,7 @@ function Properties() {
                   <option value="house">House</option>
                   <option value="apartment">Apartment</option>
                   <option value="villa">Villa</option>
+                  <option value="commercial">Commercial Building</option>
                 </select>
               </div>
 
@@ -268,13 +193,19 @@ function Properties() {
         </div>
       )}
 
+
+
       {/* Properties Grid */}
       <div className="container py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {sortedProperties.map((property, index) => (
             <motion.div
               key={property.id}
-              className="bg-white rounded-lg shadow-md overflow-hidden"
+              className={`bg-white rounded-lg shadow-md overflow-hidden ${
+                property.isSpecial 
+                  ? 'ring-2 ring-primary-400 shadow-xl transform hover:scale-105 transition-all duration-300' 
+                  : 'hover:shadow-lg transition-shadow duration-300'
+              }`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
@@ -286,7 +217,11 @@ function Properties() {
                     alt={property.title}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute top-4 right-4 bg-white px-3 py-1 rounded-full text-primary-600 font-semibold">
+                  <div className={`absolute top-4 right-4 px-3 py-1 rounded-full font-semibold ${
+                    property.isSpecial 
+                      ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg animate-pulse' 
+                      : 'bg-white text-primary-600'
+                  }`}>
                     {property.status}
                   </div>
                 </div>
