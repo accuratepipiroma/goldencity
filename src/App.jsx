@@ -10,6 +10,7 @@ import FAQ from './pages/FAQ';
 import Privacy from './pages/Privacy';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
+import Notes from './pages/Notes';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
             <Route path="/faq" element={<FAQ />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/notes" element={<Notes />} />
             <Route path = '*' element={<NotFound/>} />
           </Routes>
         </main>

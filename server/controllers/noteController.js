@@ -1,32 +1,49 @@
-const Note = require('../models/Note');
+const Note = require('../models/NoteModel');
 
-let notes = [];
-let nextId = 1;
-
-const generateId = () => nextId++;
-const findNoteById = (id) => notes.find(note => note.id === parseInt(id));
+/**
+ * Create a new note in MongoDB Atlas
+ * 
+ * @route POST /api/notes
+ * @access Public
+ */
 const createNote = async (req, res, next) => {
   try {
     const { title, content } = req.body;
-    const note = new Note(generateId(), title, content);
     
-    notes.push(note);
+    const note = await Note.create({
+      title,
+      content
+    });
     
     res.status(201).json({
       success: true,
-      data: note.toJSON(),
+      data: note,
       message: 'Note created successfully'
     });
   } catch (error) {
+    // Handle MongoDB validation errors
+    if (error.name === 'ValidationError') {
+      const message = Object.values(error.errors).map(val => val.message).join(', ');
+      error.message = message;
+      error.status = 400;
+    }
     next(error);
   }
 };
 
+/**
+ * Get all notes from MongoDB Atlas
+ * 
+ * @route GET /api/notes
+ * @access Public
+ */
 const getAllNotes = async (req, res, next) => {
   try {
+    const notes = await Note.find().sort({ createdAt: -1 }); // Most recent first
+    
     res.json({
       success: true,
-      data: notes.map(note => note.toJSON()),
+      data: notes,
       count: notes.length
     });
   } catch (error) {
@@ -34,9 +51,15 @@ const getAllNotes = async (req, res, next) => {
   }
 };
 
+/**
+ * Get a single note by ID from MongoDB Atlas
+ * 
+ * @route GET /api/notes/:id
+ * @access Public
+ */
 const getNoteById = async (req, res, next) => {
   try {
-    const note = findNoteById(req.params.id);
+    const note = await Note.findById(req.params.id);
     
     if (!note) {
       return res.status(404).json({
@@ -49,44 +72,45 @@ const getNoteById = async (req, res, next) => {
     
     res.json({
       success: true,
-      data: note.toJSON()
+      data: note
     });
   } catch (error) {
-    next(error);
-  }
-};
-
-const updateNote = async (req, res, next) => {
-  try {
-    const note = findNoteById(req.params.id);
-    
-    if (!note) {
+    // Handle invalid ObjectId
+    if (error.name === 'CastError') {
       return res.status(404).json({
         success: false,
         error: {
           message: 'Note not found'
+        }
+      });
+    }
+    next(error);
+  }
+};
+
+/**
+ * Update a note in MongoDB Atlas
+ * 
+ * @route PUT /api/notes/:id
+ * @access Public
+ */
+const updateNote = async (req, res, next) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        error: {
+          message: 'Database connection unavailable. Please ensure MongoDB Atlas is configured and running.',
+          code: 'DATABASE_UNAVAILABLE'
         }
       });
     }
     
     const { title, content } = req.body;
-    const updatedNote = note.update(title, content);
     
-    res.json({
-      success: true,
-      data: updatedNote.toJSON(),
-      message: 'Note updated successfully'
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-const deleteNote = async (req, res, next) => {
-  try {
-    const noteIndex = notes.findIndex(note => note.id === parseInt(req.params.id));
+    let note = await Note.findById(req.params.id);
     
-    if (noteIndex === -1) {
+    if (!note) {
       return res.status(404).json({
         success: false,
         error: {
@@ -95,14 +119,79 @@ const deleteNote = async (req, res, next) => {
       });
     }
     
-    const deletedNote = notes.splice(noteIndex, 1)[0];
+    note = await Note.findByIdAndUpdate(req.params.id, { title, content }, {
+      new: true,
+      runValidators: true
+    });
+    
+    if (!note) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          message: 'Note not found'
+        }
+      });
+    }
     
     res.json({
       success: true,
-      data: deletedNote.toJSON(),
+      data: note,
+      message: 'Note updated successfully'
+    });
+  } catch (error) {
+    // Handle validation errors
+    if (error.name === 'ValidationError') {
+      const message = Object.values(error.errors).map(val => val.message).join(', ');
+      error.message = message;
+      error.status = 400;
+    }
+    // Handle invalid ObjectId
+    if (error.name === 'CastError') {
+      return res.status(404).json({
+        success: false,
+        error: {
+          message: 'Note not found'
+        }
+      });
+    }
+    next(error);
+  }
+};
+
+/**
+ * Delete a note from MongoDB Atlas
+ * 
+ * @route DELETE /api/notes/:id
+ * @access Public
+ */
+const deleteNote = async (req, res, next) => {
+  try {
+    const note = await Note.findByIdAndDelete(req.params.id);
+    
+    if (!note) {
+      return res.status(404).json({
+        success: false,
+        error: {
+          message: 'Note not found'
+        }
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: note,
       message: 'Note deleted successfully'
     });
   } catch (error) {
+    // Handle invalid ObjectId
+    if (error.name === 'CastError') {
+      return res.status(404).json({
+        success: false,
+        error: {
+          message: 'Note not found'
+        }
+      });
+    }
     next(error);
   }
 };

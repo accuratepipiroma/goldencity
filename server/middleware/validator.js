@@ -1,10 +1,10 @@
 const Joi = require('joi');
 
 /**
- * Validation Schema for Notes
+ * Validation Schema for Notes (2025)
  * 
- * Defines the structure and constraints for note objects.
- * Ensures data integrity and prevents malicious input.
+ * Defines validation rules for note creation and updates.
+ * Uses Joi for robust input validation.
  */
 const noteSchema = Joi.object({
   title: Joi.string()
@@ -30,12 +30,8 @@ const noteSchema = Joi.object({
 /**
  * Note Validation Middleware
  * 
- * Validates incoming note data against the defined schema.
+ * Validates incoming note data against the schema.
  * Returns detailed error messages for validation failures.
- * 
- * @param {Request} req - Express request object
- * @param {Response} res - Express response object
- * @param {Function} next - Express next function
  */
 const validateNote = (req, res, next) => {
   const { error } = noteSchema.validate(req.body);
@@ -44,8 +40,8 @@ const validateNote = (req, res, next) => {
     return res.status(400).json({
       success: false,
       error: {
-        message: 'Validation failed',
-        details: error.details.map(detail => detail.message)
+        message: error.details[0].message,
+        field: error.details[0].path[0]
       }
     });
   }

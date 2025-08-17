@@ -1,20 +1,14 @@
 
+    // SERVICE WORKER CONFIGURED TO NOT INTERFERE WITH API CALLS
     // Based off of https://github.com/pwa-builder/PWABuilder/blob/main/docs/sw.js
+    
+    // Service Worker configured for production use
 
     /*
-      Welcome to our basic Service Worker! This Service Worker offers a basic offline experience
-      while also being easily customizeable. You can add in your own code to implement the capabilities
-      listed below, or change anything else you would like.
-
-
-      Need an introduction to Service Workers? Check our docs here: https://docs.pwabuilder.com/#/home/sw-intro
-      Want to learn more about how our Service Worker generation works? Check our docs here: https://docs.pwabuilder.com/#/studio/existing-app?id=add-a-service-worker
-
-      Did you know that Service Workers offer many more capabilities than just offline? 
-        - Background Sync: https://microsoft.github.io/win-student-devs/#/30DaysOfPWA/advanced-capabilities/06
-        - Periodic Background Sync: https://web.dev/periodic-background-sync/
-        - Push Notifications: https://microsoft.github.io/win-student-devs/#/30DaysOfPWA/advanced-capabilities/07?id=push-notifications-on-the-web
-        - Badges: https://microsoft.github.io/win-student-devs/#/30DaysOfPWA/advanced-capabilities/07?id=application-badges
+      Service Worker configured to:
+      - Cache static resources for offline functionality
+      - NOT interfere with API calls to backend
+      - Provide PWA capabilities for the frontend
     */
 
     const HOSTNAME_WHITELIST = [
@@ -47,24 +41,42 @@
     }
 
     /**
+     *  @Lifecycle Install
+     *  Skip waiting and activate immediately
+     */
+    self.addEventListener('install', event => {
+        self.skipWaiting();
+    })
+
+    /**
      *  @Lifecycle Activate
      *  New one activated when old isnt being used.
      *
      *  waitUntil(): activating ====> activated
      */
     self.addEventListener('activate', event => {
-      event.waitUntil(self.clients.claim())
+        event.waitUntil(self.clients.claim())
     })
 
     /**
      *  @Functional Fetch
      *  All network requests are being intercepted here.
+     *  MODIFIED: Excludes API calls to backend
      *
      *  void respondWith(Promise<Response> r)
      */
     self.addEventListener('fetch', event => {
-    // Skip some of cross-origin requests, like those for Google Analytics.
-    if (HOSTNAME_WHITELIST.indexOf(new URL(event.request.url).hostname) > -1) {
+        const requestUrl = new URL(event.request.url);
+        
+        // Skip API calls - let them go through normally
+        if (requestUrl.pathname.startsWith('/api/') || 
+            requestUrl.port === '3099' || 
+            (requestUrl.hostname === 'localhost' && requestUrl.port === '3099')) {
+            return;
+        }
+        
+        // Only cache static resources from whitelisted hosts
+        if (HOSTNAME_WHITELIST.indexOf(requestUrl.hostname) > -1) {
         // Stale-while-revalidate
         // similar to HTTP's stale-while-revalidate: https://www.mnot.net/blog/2007/12/12/stale
         // Upgrade from Jake's to Surma's: https://gist.github.com/surma/eb441223daaedf880801ad80006389f1
@@ -83,11 +95,11 @@
             .catch(_ => { /* eat any errors */ })
         )
 
-        // Update the cache with the version we fetched (only for ok status)
-        event.waitUntil(
-        Promise.all([fetchedCopy, caches.open("pwa-cache")])
-            .then(([response, cache]) => response.ok && cache.put(event.request, response))
-            .catch(_ => { /* eat any errors */ })
-        )
-    }
+            // Update the cache with the version we fetched (only for ok status)
+            event.waitUntil(
+                Promise.all([fetchedCopy, caches.open("pwa-cache")])
+                    .then(([response, cache]) => response.ok && cache.put(event.request, response))
+                    .catch(_ => { /* eat any errors */ })
+            )
+        }
     })
