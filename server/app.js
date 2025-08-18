@@ -9,6 +9,7 @@ const productRouter = require("./routes/productRoute");
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/errorHandler');
 const noteRoutes = require('./routes/noteRoute');
+const { metricsMiddleware, metricsHandler, getHealthMetrics } = require('./config/metrics');
 
 const app = express();
 
@@ -27,6 +28,9 @@ app.use(cors({
   optionsSuccessStatus: 204
 }));
 
+// Metrics collection middleware (before other middleware)
+app.use(metricsMiddleware);
+
 // Request logging middleware (production-ready)
 app.use(logger);
 
@@ -34,7 +38,12 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(fileUpload());
-app.use(logger);
+
+// Monitoring endpoints
+app.get('/metrics', metricsHandler);
+app.get('/health', (req, res) => {
+  res.json(getHealthMetrics());
+});
 
 // API Routes
 app.use('/api/user', userRouter);

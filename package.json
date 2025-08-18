@@ -25,13 +25,16 @@
     "ethers": "^5.6.9",
     "express": "^4.19.2",
     "express-fileupload": "^1.5.0",
+    "express-prometheus-middleware": "^1.2.0",
     "framer-motion": "^12.9.4",
     "joi": "^18.0.0",
     "jotai": "^2.12.3",
     "jsonwebtoken": "^9.0.2",
     "leva": "^0.10.0",
     "mongoose": "^8.3.2",
+    "morgan": "^1.10.1",
     "paytmchecksum": "^1.5.1",
+    "prom-client": "^13.2.0",
     "react": "^18.3.1",
     "react-app-rewired": "^2.2.1",
     "react-chartjs-2": "^5.2.0",
@@ -48,7 +51,9 @@
     "sqlite3": "^5.1.7",
     "three": "^0.176.0",
     "validator": "^13.11.0",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^2.1.4",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0"
   },
   "scripts": {
     "start": "react-app-rewired start",

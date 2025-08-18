@@ -1,4 +1,6 @@
 const mongoose = require("mongoose");
+const logger = require('./logger');
+const { setDatabaseStatus } = require('./metrics');
 
 /**
  * MongoDB Atlas Connection (2025 Updated)
@@ -14,8 +16,9 @@ const connectDatabase = async () => {
       throw new Error('MONGO_URI environment variable is not defined');
     }
 
-    console.log('🔄 [DATABASE] Connecting to MongoDB Atlas...');
-    console.log(`🔍 [DATABASE] URI: ${MONGO_URI.replace(/:[^@]*@/, ':****@')}`); // Hide password
+    logger.database('Connecting to MongoDB Atlas...', {
+      uri: MONGO_URI.replace(/:[^@]*@/, ':****@')
+    });
     
     // MongoDB Atlas connection with proper options (2025)
     const conn = await mongoose.connect(MONGO_URI, {
@@ -27,32 +30,52 @@ const connectDatabase = async () => {
       retryWrites: true, // Retry writes on network failures
     });
 
-    console.log(`✅ [DATABASE] MongoDB Atlas Connected: ${conn.connection.host}`);
-    console.log(`📊 [DATABASE] Database: ${conn.connection.name}`);
-    console.log(`🔗 [DATABASE] Connection state: ${conn.connection.readyState}`);
+    logger.database('MongoDB Atlas connected successfully!', {
+      host: conn.connection.host,
+      database: conn.connection.name,
+      connectionState: conn.connection.readyState
+    });
+    
+    // Update metrics
+    setDatabaseStatus('mongodb', true);
     
     // Add connection event listeners
     mongoose.connection.on('connected', () => {
-      console.log('🔌 [DATABASE] Mongoose connected to MongoDB Atlas');
+      logger.database('Mongoose connected to MongoDB Atlas');
     });
     
     mongoose.connection.on('error', (err) => {
-      console.error('❌ [DATABASE] Mongoose connection error:', err);
+      logger.error('Mongoose connection error', {
+        category: 'DATABASE',
+        error: err.message,
+        stack: err.stack
+      });
     });
     
     mongoose.connection.on('disconnected', () => {
-      console.log('🔌 [DATABASE] Mongoose disconnected from MongoDB Atlas');
+      logger.warn('Mongoose disconnected from MongoDB Atlas', {
+        category: 'DATABASE'
+      });
+      setDatabaseStatus('mongodb', false);
     });
     
   } catch (error) {
-    console.error('❌ [DATABASE] MongoDB Atlas connection failed:', error.message);
-    console.error('🔍 [DATABASE] Error details:', error.code || 'No error code');
-    console.log('💡 [DATABASE] Possible causes:');
-    console.log('   - Network connectivity issues');
-    console.log('   - Incorrect credentials');
-    console.log('   - MongoDB Atlas cluster not running');
-    console.log('   - IP whitelist restrictions');
-    console.log('⚠️ [DATABASE] Server will continue without MongoDB (API will return 503 errors)');
+    logger.error('MongoDB Atlas connection failed', {
+      category: 'DATABASE',
+      error: error.message,
+      code: error.code || 'No error code',
+      name: error.name,
+      possibleCauses: [
+        'Network connectivity issues',
+        'Incorrect credentials',
+        'MongoDB Atlas cluster not running',
+        'IP whitelist restrictions'
+      ],
+      note: 'Server will continue without MongoDB (API will return 503 errors)'
+    });
+    
+    // Update metrics
+    setDatabaseStatus('mongodb', false);
   }
 };
 

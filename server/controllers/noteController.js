@@ -1,4 +1,6 @@
 const Note = require('../models/NoteModel');
+const mongoose = require('mongoose');
+const { recordNotesOperation, updateNotesCount, setDatabaseStatus } = require('../config/metrics');
 
 /**
  * Create a new note in MongoDB Atlas
@@ -15,12 +17,22 @@ const createNote = async (req, res, next) => {
       content
     });
     
+    // Record metrics
+    recordNotesOperation('create', true);
+    
+    // Update total count
+    const totalNotes = await Note.countDocuments();
+    updateNotesCount(totalNotes);
+    
     res.status(201).json({
       success: true,
       data: note,
       message: 'Note created successfully'
     });
   } catch (error) {
+    // Record failed operation
+    recordNotesOperation('create', false);
+    
     // Handle MongoDB validation errors
     if (error.name === 'ValidationError') {
       const message = Object.values(error.errors).map(val => val.message).join(', ');
